@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { SavingsGoal } from '../../types/finance';
 import { computeGoalPace } from '../../utils/budget';
-import { formatAriary, formatDateFr, formatPercent } from '../../utils/format';
+import {
+  formatAriary,
+  formatDateFr,
+  formatPercent,
+  parseAriaryInput,
+  sanitizeAriaryInput,
+} from '../../utils/format';
 
 interface GoalsViewProps {
   goals: SavingsGoal[];
@@ -37,8 +43,8 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
   const handleDepositSubmit = (e: React.FormEvent, goalId: string) => {
     e.preventDefault();
-    const numeric = Math.round(Number(depositAmount.replace(/\s+/g, '')));
-    if (!Number.isFinite(numeric) || numeric <= 0) return;
+    const numeric = parseAriaryInput(depositAmount);
+    if (!Number.isFinite(numeric) || numeric <= 0 || numeric > 100_000_000_000) return;
     onDepositToGoal(goalId, numeric);
     setDepositAmount('');
     setDepositingGoalId(null);
@@ -276,13 +282,12 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                       className="flex flex-wrap items-center gap-2"
                     >
                       <input
-                        type="number"
+                        type="text"
                         inputMode="numeric"
-                        min={100}
-                        step={1000}
+                        autoComplete="off"
                         autoFocus
                         value={depositAmount}
-                        onChange={(e) => setDepositAmount(e.target.value)}
+                        onChange={(e) => setDepositAmount(sanitizeAriaryInput(e.target.value))}
                         placeholder="Montant en Ar"
                         className="flex-1 min-w-[130px] min-h-[44px] sm:min-h-[36px] rounded-lg border border-slate-300 bg-white px-3 py-2 sm:py-1.5 font-mono text-base sm:text-sm text-slate-900 focus:border-teal-700 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 tabular-nums"
                       />

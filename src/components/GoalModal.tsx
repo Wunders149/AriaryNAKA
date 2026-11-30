@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { SavingsGoal } from '../types/finance';
-import { formatAriary, getTodayISO } from '../utils/format';
+import {
+  formatAriary,
+  getTodayISO,
+  parseAriaryInput,
+  sanitizeAriaryInput,
+} from '../utils/format';
 
 interface GoalModalProps {
   isOpen: boolean;
@@ -59,9 +64,11 @@ export const GoalModal: React.FC<GoalModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const targetAmount = Math.round(Number(targetStr.replace(/\s+/g, '')));
-    const currentAmount = Math.max(0, Math.round(Number(currentStr.replace(/\s+/g, '') || 0)));
-    const regularAmount = Math.max(0, Math.round(Number(regularStr.replace(/\s+/g, '') || 0)));
+    const targetAmount = parseAriaryInput(targetStr);
+    const parsedCurrent = currentStr.trim() ? parseAriaryInput(currentStr) : 0;
+    const parsedRegular = regularStr.trim() ? parseAriaryInput(regularStr) : 0;
+    const currentAmount = Number.isFinite(parsedCurrent) ? Math.max(0, parsedCurrent) : 0;
+    const regularAmount = Number.isFinite(parsedRegular) ? Math.max(0, parsedRegular) : 0;
 
     if (!title.trim()) {
       setError('Veuillez donner un nom à votre objectif.');
@@ -69,6 +76,14 @@ export const GoalModal: React.FC<GoalModalProps> = ({
     }
     if (!Number.isFinite(targetAmount) || targetAmount <= 0) {
       setError('Veuillez indiquer un montant cible positif en Ariary.');
+      return;
+    }
+    if (
+      targetAmount > 100_000_000_000 ||
+      currentAmount > 100_000_000_000 ||
+      regularAmount > 100_000_000_000
+    ) {
+      setError('Les montants ne peuvent pas dépasser 100 000 000 000 Ar.');
       return;
     }
     if (!deadline) {
@@ -92,7 +107,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
     onClose();
   };
 
-  const previewTarget = Number(targetStr.replace(/\s+/g, ''));
+  const previewTarget = parseAriaryInput(targetStr);
 
   return (
     <div
@@ -152,12 +167,11 @@ export const GoalModal: React.FC<GoalModalProps> = ({
               </label>
               <input
                 id="goal-target"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={1000}
-                step={1000}
+                autoComplete="off"
                 value={targetStr}
-                onChange={(e) => setTargetStr(e.target.value)}
+                onChange={(e) => setTargetStr(sanitizeAriaryInput(e.target.value))}
                 placeholder="3000000"
                 className="w-full min-h-[44px] sm:min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 tabular-nums"
               />
@@ -177,12 +191,11 @@ export const GoalModal: React.FC<GoalModalProps> = ({
               </label>
               <input
                 id="goal-current"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={0}
-                step={1000}
+                autoComplete="off"
                 value={currentStr}
-                onChange={(e) => setCurrentStr(e.target.value)}
+                onChange={(e) => setCurrentStr(sanitizeAriaryInput(e.target.value))}
                 placeholder="0"
                 className="w-full min-h-[44px] sm:min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 tabular-nums"
               />
@@ -199,12 +212,11 @@ export const GoalModal: React.FC<GoalModalProps> = ({
               </label>
               <input
                 id="goal-regular"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={0}
-                step={1000}
+                autoComplete="off"
                 value={regularStr}
-                onChange={(e) => setRegularStr(e.target.value)}
+                onChange={(e) => setRegularStr(sanitizeAriaryInput(e.target.value))}
                 placeholder="200000"
                 className="w-full min-h-[44px] sm:min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-base sm:text-sm text-slate-900 focus:border-teal-700 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 tabular-nums"
               />

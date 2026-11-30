@@ -9,7 +9,12 @@ import {
   PaymentReminder,
   ReminderFrequency,
 } from '../types/finance';
-import { formatAriary, getTodayISO } from '../utils/format';
+import {
+  formatAriary,
+  getTodayISO,
+  parseAriaryInput,
+  sanitizeAriaryInput,
+} from '../utils/format';
 
 interface ReminderModalProps {
   isOpen: boolean;
@@ -114,13 +119,17 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numeric = Math.round(Number(amountStr.replace(/\s+/g, '')));
+    const numeric = parseAriaryInput(amountStr);
     if (!title.trim()) {
       setError('Veuillez indiquer le nom de la facture ou du paiement.');
       return;
     }
     if (!Number.isFinite(numeric) || numeric <= 0) {
       setError('Veuillez saisir un montant positif en Ariary.');
+      return;
+    }
+    if (numeric > 100_000_000_000) {
+      setError('Le montant ne peut pas dépasser 100 000 000 000 Ar.');
       return;
     }
     if (!dueDate) {
@@ -148,7 +157,7 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
     onClose();
   };
 
-  const previewAmount = Number(amountStr.replace(/\s+/g, ''));
+  const previewAmount = parseAriaryInput(amountStr);
 
   return (
     <div
@@ -207,12 +216,11 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
               </label>
               <input
                 id="rem-amount"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={100}
-                step={500}
+                autoComplete="off"
                 value={amountStr}
-                onChange={(e) => setAmountStr(e.target.value)}
+                onChange={(e) => setAmountStr(sanitizeAriaryInput(e.target.value))}
                 placeholder="120000"
                 className="w-full min-h-[44px] sm:min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-base sm:text-sm text-slate-900 focus:border-teal-700 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 tabular-nums"
               />

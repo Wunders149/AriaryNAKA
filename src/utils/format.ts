@@ -41,6 +41,17 @@ export function formatAriary(amount: number, showSign = false): string {
   return `${formatted} Ar`;
 }
 
+export function sanitizeAriaryInput(raw: string): string {
+  return raw.replace(/[^\d\s]/g, '');
+}
+
+export function parseAriaryInput(raw: string): number {
+  const digits = raw.replace(/\s+/g, '');
+  if (!digits) return NaN;
+  const parsed = Number(digits);
+  return Number.isFinite(parsed) ? Math.round(parsed) : NaN;
+}
+
 export function formatAriaryCompact(amount: number): string {
   const abs = Math.abs(amount);
   const sign = amount < 0 ? '-' : '';

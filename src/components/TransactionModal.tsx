@@ -11,7 +11,12 @@ import {
   Transaction,
   TransactionKind,
 } from '../types/finance';
-import { formatAriary, getTodayISO } from '../utils/format';
+import {
+  formatAriary,
+  getTodayISO,
+  parseAriaryInput,
+  sanitizeAriaryInput,
+} from '../utils/format';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -156,13 +161,17 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numericAmount = Number(amountStr.replace(/\s+/g, '').replace(',', '.'));
+    const numericAmount = parseAriaryInput(amountStr);
     if (!label.trim()) {
       setError('Veuillez saisir un libellé pour cette opération.');
       return;
     }
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       setError('Veuillez entrer un montant positif en Ariary.');
+      return;
+    }
+    if (numericAmount > 100_000_000_000) {
+      setError('Le montant ne peut pas dépasser 100 000 000 000 Ar.');
       return;
     }
     if (!date) {
@@ -177,7 +186,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     onSave(
       {
         label: label.trim(),
-        amount: Math.round(numericAmount),
+        amount: numericAmount,
         date,
         kind,
         bucket: kind === 'expense' ? bucket : undefined,
@@ -190,7 +199,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     onClose();
   };
 
-  const parsedPreview = Number(amountStr.replace(/\s+/g, ''));
+  const parsedPreview = parseAriaryInput(amountStr);
 
   return (
     <div
@@ -317,12 +326,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <div className="relative">
                 <input
                   id="tx-amount"
-                  type="number"
+                  type="text"
                   inputMode="numeric"
-                  min={1}
-                  step={100}
+                  autoComplete="off"
                   value={amountStr}
-                  onChange={(e) => setAmountStr(e.target.value)}
+                  onChange={(e) => setAmountStr(sanitizeAriaryInput(e.target.value))}
                   placeholder="50000"
                   className="w-full min-h-[44px] sm:min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-2 pr-10 font-mono text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 tabular-nums"
                 />

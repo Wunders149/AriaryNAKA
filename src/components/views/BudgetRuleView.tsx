@@ -204,22 +204,51 @@ export const BudgetRuleView: React.FC<BudgetRuleViewProps> = ({
                 </p>
 
                 {/* Key Metrics */}
-                <div className="mt-4 sm:mt-5 grid grid-cols-2 gap-3 sm:gap-4 py-3.5 sm:py-4 border-y border-slate-200 dark:border-slate-800">
-                  <div className="min-w-0">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Montant réel
+                <div className="mt-4 sm:mt-5 py-3.5 sm:py-4 border-y border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-950 flex items-baseline justify-between gap-2">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                      {key === 'savings'
+                        ? isSavingsMet
+                          ? 'Surplus épargné'
+                          : 'Disponible à épargner'
+                        : b.remainingAmount >= 0
+                        ? 'Solde disponible'
+                        : 'Dépassement'}
                     </span>
-                    <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 tabular-nums truncate">
-                      {formatAriary(b.actualAmount)}
-                    </p>
+                    <span
+                      className={`font-mono text-base sm:text-lg font-bold tabular-nums ${
+                        isOver
+                          ? 'text-red-700 dark:text-red-400'
+                          : isSavingsMet
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-teal-700 dark:text-teal-400'
+                      }`}
+                    >
+                      {key === 'savings'
+                        ? isSavingsMet
+                          ? formatAriary(Math.abs(b.remainingAmount), true)
+                          : formatAriary(Math.max(0, b.remainingAmount))
+                        : formatAriary(b.remainingAmount)}
+                    </span>
                   </div>
-                  <div className="min-w-0">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Plafond autorisé
-                    </span>
-                    <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-700 dark:text-slate-300 tabular-nums truncate">
-                      {formatAriary(b.targetAmount)}
-                    </p>
+
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div className="min-w-0">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {key === 'savings' ? 'Déjà épargné' : 'Montant réel'}
+                      </span>
+                      <p className="mt-0.5 font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 tabular-nums truncate">
+                        {formatAriary(b.actualAmount)}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {key === 'savings' ? 'Cible du mois' : 'Plafond autorisé'}
+                      </span>
+                      <p className="mt-0.5 font-mono text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-300 tabular-nums truncate">
+                        {formatAriary(b.targetAmount)}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
