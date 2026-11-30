@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { AuthGate } from './components/AuthGate';
 import { GoalModal } from './components/GoalModal';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { ReminderModal } from './components/ReminderModal';
 import { TransactionModal } from './components/TransactionModal';
 import { DashboardView } from './components/views/DashboardView';
@@ -564,6 +566,8 @@ export default function App() {
             « Chaque ariary compte. Chaque objectif se construit. »
           </p>
 
+          <PWAInstallButton variant="drawer" />
+
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -629,6 +633,8 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 relative">
+            <PWAInstallButton variant="header" />
+
             <button
               type="button"
               onClick={() => setNotifPopoverOpen((v) => !v)}
@@ -1036,6 +1042,8 @@ export default function App() {
         initialDraft={remDraft}
         customCategories={customCategories}
       />
+
+      <OfflineIndicator />
     </div>
   );
 }

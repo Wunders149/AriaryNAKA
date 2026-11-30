@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Bell, PieChart, ShieldCheck, Target } from 'lucide-react';
 import { signInWithGoogle } from '../firebase/client';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export const AuthGate: React.FC = () => {
   const [loading, setLoading] = useState(false);
@@ -61,12 +62,15 @@ export const AuthGate: React.FC = () => {
           </p>
 
           <div className="pt-2 space-y-3">
-            <GoogleSignInButton
-              onClick={handleSignIn}
-              loading={loading}
-              label="Se connecter avec Google"
-              loadingLabel="Connexion en cours..."
-            />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <GoogleSignInButton
+                onClick={handleSignIn}
+                loading={loading}
+                label="Se connecter avec Google"
+                loadingLabel="Connexion en cours..."
+              />
+              <PWAInstallButton variant="auth" />
+            </div>
 
             {error && (
               <p className="text-xs font-medium text-red-700 dark:text-red-400">

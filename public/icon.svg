@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0F766E" />
+  <circle cx="256" cy="256" r="154" stroke="#134E4A" stroke-width="28" />
+  <!-- 50% Besoins (Blue-White), 30% Envies (Amber), 20% Épargne (Emerald) -->
+  <path d="M 256 102 A 154 154 0 0 1 256 410" stroke="#F8FAFC" stroke-width="28" stroke-linecap="round" />
+  <path d="M 256 410 A 154 154 0 0 1 109.5 208.4" stroke="#FBBF24" stroke-width="28" stroke-linecap="round" />
+  <path d="M 109.5 208.4 A 154 154 0 0 1 256 102" stroke="#34D399" stroke-width="28" stroke-linecap="round" />
+  <!-- Stylized "Ar" Monogram -->
+  <path d="M 184 316 L 230 192 L 254 192 L 300 316 L 274 316 L 263 284 L 221 284 L 210 316 Z M 228 262 L 256 262 L 242 218 Z" fill="#FFFFFF" />
+  <path d="M 310 232 L 332 232 L 332 248 C 338 236 348 230 360 230 L 364 230 L 364 252 L 357 252 C 341 252 332 262 332 278 L 332 316 L 310 316 Z" fill="#A7F3D0" />
+</svg>
